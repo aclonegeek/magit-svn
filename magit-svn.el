@@ -5,7 +5,7 @@
 ;; Author: Phil Jackson <phil@shellarchive.co.uk>
 ;; Keywords: vc tools
 ;; Package: magit-svn
-;; Package-Requires: ((emacs "27.1") (magit "4.3.0") (transient "0.8.4"))
+;; Package-Requires: ((emacs "28.1") (magit "4.5") (transient "0.12"))
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;; Magit is free software; you can redistribute it and/or modify it
