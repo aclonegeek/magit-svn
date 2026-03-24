@@ -332,7 +332,7 @@ in `magit-svn-external-directories' and runs
   (when-let* ((it (magit-svn-get-rev)))
     (magit-insert-section (line)
       (insert (format "%-10s%s from %s\n" "Remote:"
-                      (propertize (concat "r" it) 'face 'magit-hash)
+                      (propertize (concat "r" it) 'font-lock-face 'magit-hash)
                       (magit-svn-get-url))))))
 
 ;;; _
