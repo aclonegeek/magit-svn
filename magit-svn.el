@@ -5,7 +5,7 @@
 ;; Author: Phil Jackson <phil@shellarchive.co.uk>
 ;; Keywords: vc tools
 ;; Package: magit-svn
-;; Package-Requires: ((emacs "27.1") (dash "2.19.1") (magit "4.3.0") (transient "0.8.4"))
+;; Package-Requires: ((emacs "27.1") (magit "4.3.0") (transient "0.8.4"))
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;; Magit is free software; you can redistribute it and/or modify it
@@ -56,8 +56,7 @@
 
 ;;; Code:
 
-(require 'cl-lib)
-(require 'dash)
+(require 'seq)
 
 (eval-when-compile
   (require 'subr-x))
@@ -90,9 +89,9 @@
   (magit-git-string "svn" "info" "--url"))
 
 (defun magit-svn-get-rev ()
-  (--when-let (--first (string-match "^Revision: \\(.+\\)" it)
-                       (magit-git-lines "svn" "info"))
-    (match-string 1 it)))
+  (when-let* ((rev (seq-find (lambda (it) (string-match "^Revision: \\(.+\\)" it))
+                             (magit-git-lines "svn" "info"))))
+    (match-string 1 rev)))
 
 ;;;; magit-svn-get-ref
 
@@ -201,7 +200,7 @@ With a prefix argument also read a branch to search in."
   (interactive (list (read-number "SVN revision: ")
                      (and current-prefix-arg
                           (magit-read-local-branch "In branch"))))
-  (--if-let (magit-git-string "svn" "find-rev" (format "r%i" rev) branch)
+  (if-let* ((it (magit-git-string "svn" "find-rev" (format "r%i" rev) branch)))
       (magit-show-commit it)
     (user-error "Revision r%s could not be mapped to a commit" rev)))
 
@@ -250,11 +249,11 @@ in `magit-svn-external-directories' and runs
 `git svn rebase' on each of them."
   (interactive)
   (require 'find-lisp)
-  (--if-let (find-lisp-find-files-internal
-             (expand-file-name magit-svn-externals-dir)
-             (lambda (file _dir)
-               (string-equal file ".git"))
-             'find-lisp-default-directory-predicate)
+  (if-let* ((it (find-lisp-find-files-internal
+                 (expand-file-name magit-svn-externals-dir)
+                 (lambda (file _dir)
+                   (string-equal file ".git"))
+                 'find-lisp-default-directory-predicate)))
       (dolist (external it)
         (let ((default-directory (file-name-directory external)))
           (magit-run-git "svn" "rebase")))
@@ -312,13 +311,13 @@ in `magit-svn-external-directories' and runs
 ;;; Sections
 
 (defun magit-insert-svn-unpulled ()
-  (--when-let (magit-svn-get-ref)
+  (when-let* ((it (magit-svn-get-ref)))
     (magit-insert-section (svn-unpulled)
       (magit-insert-heading "Unpulled svn commits:")
       (magit--insert-log nil (format "HEAD..%s" it)))))
 
 (defun magit-insert-svn-unpushed ()
-  (--when-let (magit-svn-get-ref)
+  (when-let* ((it (magit-svn-get-ref)))
     (magit-insert-section (svn-unpushed)
       (magit-insert-heading "Unpushed git commits:")
       (magit--insert-log nil (format "%s..HEAD" it)))))
@@ -330,7 +329,7 @@ in `magit-svn-external-directories' and runs
   "Unpushed git commits" svn-unpushed)
 
 (defun magit-insert-svn-remote ()
-  (--when-let (magit-svn-get-rev)
+  (when-let* ((it (magit-svn-get-rev)))
     (magit-insert-section (line)
       (insert (format "%-10s%s from %s\n" "Remote:"
                       (propertize (concat "r" it) 'face 'magit-hash)
