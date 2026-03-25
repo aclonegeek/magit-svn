@@ -248,12 +248,9 @@ Loops through all external repositories found
 in `magit-svn-external-directories' and runs
 `git svn rebase' on each of them."
   (interactive)
-  (require 'find-lisp)
-  (if-let* ((it (find-lisp-find-files-internal
+  (if-let* ((it (directory-files-recursively
                  (expand-file-name magit-svn-externals-dir)
-                 (lambda (file _dir)
-                   (string-equal file ".git"))
-                 'find-lisp-default-directory-predicate)))
+                 "\\.git$" t)))
       (dolist (external it)
         (let ((default-directory (file-name-directory external)))
           (magit-run-git "svn" "rebase")))
